@@ -1,16 +1,16 @@
 {
-    "version": "0.296.0",
+    "version": "0.297.0",
     "description": "Give any agent a routable Whisper IPv6 identity and safe egress",
     "homepage": "https://whisper.online",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/whisper-sec/whisper-cli/releases/download/v0.296.0/whisper-windows-amd64.exe#/whisper.exe",
-            "hash": "71d9cc9c84e2ee876627acac91949ccc85efeb02a97f1ac8ef9257165c5f1194"
+            "url": "https://github.com/whisper-sec/whisper-cli/releases/download/v0.297.0/whisper-windows-amd64.exe#/whisper.exe",
+            "hash": "63e586ebfbbf76c57bb7d4c1fae28e1c01eaaeb36f111d490ee56ab0c03cdccc"
         },
         "arm64": {
-            "url": "https://github.com/whisper-sec/whisper-cli/releases/download/v0.296.0/whisper-windows-arm64.exe#/whisper.exe",
-            "hash": "34026204c8cec1fe9a2c0de103be17af6083d4053138a652f168df3007dfd7a0"
+            "url": "https://github.com/whisper-sec/whisper-cli/releases/download/v0.297.0/whisper-windows-arm64.exe#/whisper.exe",
+            "hash": "ba99a49635cfffef06ff21bdf1b509421b873984357dbba28908da42f76011d4"
         }
     },
     "bin": "whisper.exe",
