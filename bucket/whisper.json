@@ -15,7 +15,8 @@
     },
     "bin": "whisper.exe",
     "checkver": {
-        "github": "https://github.com/whisper-sec/whisper-cli"
+        "url": "https://github.com/whisper-sec/whisper-cli/releases/latest/download/defender-clean.json",
+        "jsonpath": "$.version"
     },
     "autoupdate": {
         "architecture": {

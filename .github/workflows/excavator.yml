@@ -1,16 +1,16 @@
-# Keep the manifest on the published release without a person in the loop.
+# Keep the manifest on the published release without a person in the loop, but never ahead of Defender.
 #
-# The bucket had no workflows at all, and its manifest carried `"checkver": "github"`.
-# That bare string is a recognised shorthand, but it means "derive the repository from
-# the HOMEPAGE", and this manifest's homepage is https://whisper.online, not a GitHub
-# repository. Scoop therefore fetched https://whisper.online/releases/latest, which is
-# a 404, and no version was ever found. The manifest looked like it tracked upstream
-# and did nothing, which is worse than declaring nothing at all.
+# The manifest names the repository the releases live in, and this runs the official excavator against it.
+# `autoupdate` needs no hash configuration: the asset URLs are GitHub release downloads, so Scoop resolves each
+# hash from the release asset's own digest rather than downloading two binaries on every check.
 #
-# The manifest now names the repository the releases actually live in, and this runs
-# the official excavator against it. `autoupdate` needs no hash configuration: the
-# asset URLs are GitHub release downloads, so Scoop resolves each hash from the
-# release asset's own digest rather than downloading two binaries on every check.
+# Every Windows build is scanned by Microsoft Defender before a Windows channel moves to it, and a CLEAN scan is
+# recorded on the release as defender-clean.json. The excavator on its own would move the manifest to every new
+# release within four hours of the tag, scan or no scan, so a build Defender flags would reach every
+# `scoop update` user before anyone had looked. The gate step runs first and lets the excavator run only when the
+# release it would move to carries a CLEAN record that names every asset this manifest downloads, at the digest
+# the release publishes. Without a record it says so and the manifest stays put until the next run; a record that
+# contradicts its release turns the run red.
 name: Excavator
 
 on:
@@ -21,18 +21,19 @@ on:
           Skip manifests already on the published version. Leave it on for scheduled runs.
           Turn it OFF to see what checkver actually resolves: with it on, a manifest that
           is up to date is skipped in SILENCE, so a green run looks exactly the same
-          whether checkver found the right version or found nothing at all. That is the
-          state this bucket was in for months, and reading a green run is how it stayed
-          that way.
+          whether checkver found the right version or found nothing at all.
         type: boolean
         default: true
   schedule:
-    # Every four hours, off the top of the hour. The release cadence is higher than the
-    # channel-update cadence, and this is one of the channels that no longer needs a person.
+    # Every four hours, off the top of the hour.
     - cron: '37 */4 * * *'
 
 permissions:
   contents: write
+
+concurrency:
+  group: excavator
+  cancel-in-progress: false
 
 jobs:
   excavate:
@@ -42,7 +43,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Defender has read the release CLEAN
+        id: gate
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python .github/defender-gate.py --manifest bucket/whisper.json
       - name: Excavate
+        if: steps.gate.outputs.clean == 'true'
         uses: ScoopInstaller/GithubActions@5bceeda181721d9d10a18fdcc3ddca6f33467ae6 # v3.0.0
         env:
           # Skip manifests already on the published version, so a scheduled run that finds
